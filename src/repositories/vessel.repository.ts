@@ -123,50 +123,36 @@ export default class VesselRepository {
         position?: string,
     ): Promise<string[]> {
         /*
-         * select
-         *  from CREW C
-         * inner join SHIP_CREW SC on C.USER_ID = SC.CREW_ID
-         * inner join SHIP S on SC.SHIP_ID = S.SHIP_ID
-         * where S.NAME like '%' || :shipsName || '%'
+         * select S.NAME
+         *  from VESSELS S
+         * where S.NAME like '%' || :vesselsName || '%'
          *   and S.CHANNEL_ID = :channelId
-         *   and C.USER_ID    = :crewId       -- optional
-         *   and SC.POSITION  = :position     -- optional
+         *   and exists (select 1
+         *                 from VESSELS_CREWS SC
+         *                where SC.VESSEL_NAME       = S.NAME
+         *                  and SC.VESSEL_CHANNEL_ID = S.CHANNEL_ID
+         *                  and SC.CREW_ID           = :crewId     -- optional
+         *                  and SC.POSITION          = :position)  -- optional
          */
-        const results = await this.client.crews.findMany({
+        const results = await this.client.vessels.findMany({
             where: {
-                vessels: {
+                name: {
+                    contains: vesselsName,
+                },
+                channelId: channelId,
+                crews: {
                     some: {
-                        vessel: {
-                            name: {
-                                contains: vesselsName,
-                            },
-                            channelId: channelId,
-                        },
-
-                        // position 컬럼을 optional로 필터링
+                        ...(crewId ? { crewId: crewId } : {}),
                         ...(position ? { position: position } : {}),
                     },
                 },
-                ...(crewId ? { id: crewId } : {}),
             },
-            include: {
-                vessels: {
-                    include: {
-                        vessel: true,
-                    },
-                },
+            select: {
+                name: true,
             },
         });
 
-        const uniqueVesselNames: string[] = [];
-        results.forEach((crew) => {
-            crew.vessels.forEach((crewVessel) => {
-                if (crewVessel.vessel.name && !uniqueVesselNames.includes(crewVessel.vessel.name)) {
-                    uniqueVesselNames.push(crewVessel.vessel.name);
-                }
-            });
-        });
-
-        return uniqueVesselNames;
+        // (name, channelId)가 복합 PK이므로 같은 채널 내 이름 중복은 없음
+        return results.map((vessel) => vessel.name);
     }
 }
