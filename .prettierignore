@@ -7,3 +7,4 @@ tsconfig.json
 pm2.json
 
 .vscode/settings.json
+compose.yaml
