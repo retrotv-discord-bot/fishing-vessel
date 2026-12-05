@@ -1,4 +1,4 @@
-import { TextChannel, type Client } from "discord.js";
+import { type Client } from "discord.js";
 
 import { PrismaClient } from "../../generated/prisma/client";
 import prisma from "../config/datasource";
