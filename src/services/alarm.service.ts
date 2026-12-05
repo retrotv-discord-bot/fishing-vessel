@@ -60,7 +60,7 @@ export default class AlarmService {
                 userMentions = userMentions + ` 선원들! 지금 당장 ${vesselName}에 탑승하시오!`;
 
                 const channel = await client.channels.fetch(channelId);
-                if (channel !== null && channel instanceof TextChannel) {
+                if (channel?.isSendable()) {
                     await channel.send(userMentions);
                 } else {
                     await this.alarmOff(alarm);
