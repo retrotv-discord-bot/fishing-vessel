@@ -1,7 +1,7 @@
 #!/bin/sh
 # 컨테이너 시작/종료 처리
-#   시작: 필수 환경변수 확인 -> prisma db push -> npm run start
-#   종료: SIGTERM/SIGINT 수신 시 npm run stop
+#   시작: 필수 환경변수 확인 -> prisma db push -> npm run start:prod
+#   종료: SIGTERM/SIGINT 수신 시 npm run stop:prod
 set -e
 
 # .env 로 전달되어야 하는 필수 값 확인
@@ -22,8 +22,8 @@ stopped=0
 shutdown() {
     [ "$stopped" -eq 1 ] && return
     stopped=1
-    echo "$1: npm run stop 실행"
-    npm run stop || true
+    echo "$1: npm run stop:prod 실행"
+    npm run stop:prod || true
     if [ -n "$LOGS_PID" ]; then
         kill "$LOGS_PID" 2>/dev/null || true
     fi
@@ -33,7 +33,7 @@ trap 'shutdown "종료 신호(SIGTERM) 수신" 0' TERM
 trap 'shutdown "종료 신호(SIGINT) 수신" 0' INT
 
 # pm2 로 봇 실행 (pm2 는 백그라운드 데몬으로 동작)
-npm run start
+npm run start:prod
 
 # 컨테이너가 바로 종료되지 않도록 pm2 로그 파일을 포그라운드로 출력하며 대기
 #   -n 0: 이전 실행의 로그는 출력하지 않고 새 로그만 출력

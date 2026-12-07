@@ -14,7 +14,9 @@ RUN npm ci
 
 COPY . .
 # Prisma Client 생성 (generated/prisma). 실제 DB 경로는 실행 시 .env 로 전달됩니다.
+# 이후 TypeScript 를 dist 로 컴파일 (실행 시 ts-node 를 쓰지 않아 메모리 사용량이 줄어듦)
 RUN DATABASE_URL="file:/tmp/build.db" npx prisma generate \
+    && npm run build \
     && chmod +x docker-entrypoint.sh
 
 # ---------- runtime stage ----------
@@ -34,6 +36,6 @@ USER node
 # DB 파일이 저장되는 폴더. 호스트 디렉터리를 여기에 연결합니다.
 VOLUME ["/data"]
 
-# 시작: prisma db push -> npm run start / 종료(SIGTERM): npm run stop
+# 시작: prisma db push -> npm run start:prod / 종료(SIGTERM): npm run stop:prod
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

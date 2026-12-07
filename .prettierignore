@@ -5,6 +5,7 @@ package.json
 package-lock.json
 tsconfig.json
 pm2.json
+pm2.prod.json
 
 .vscode/settings.json
 compose.yaml
