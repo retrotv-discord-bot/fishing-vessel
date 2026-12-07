@@ -9,7 +9,7 @@ import Event from "../../../templates/event";
  */
 export default new Event({
     name: Events.GuildCreate,
-    once: true,
+    once: false,
     async execute(guild) {
         /*
          * 봇이 초대되었을 때, 해당 서버에 슬래시 명령어를 배포합니다.

@@ -1,11 +1,10 @@
 import { Cron } from "croner";
-import { Client, Collection, GatewayIntentBits, Partials } from "discord.js";
+import { Client, Collection, GatewayIntentBits } from "discord.js";
 
 import ContextMenuCommand from "./src/templates/context-menu-command";
 import SlashCommand from "./src/templates/slash-command";
-import PrefixCommand from "./src/templates/prefix-command";
 
-import { contextMenuCommands, slashCommands, prefixCommands } from "./src/discord/commands";
+import { contextMenuCommands, slashCommands } from "./src/discord/commands";
 import { events } from "./src/discord/events";
 import { config } from "./config";
 import AlarmService from "./src/services/alarm.service";
@@ -18,7 +17,6 @@ declare global {
     var client: Client & { // NOSONAR
         contextMenuCommands: Collection<string, ContextMenuCommand>;
         slashCommands: Collection<string, SlashCommand>;
-        prefixCommands: Collection<string, PrefixCommand>;
     };
 }
 
@@ -55,18 +53,11 @@ global.client = Object.assign(
             // 서버에 봇이 초대되거나 퇴장할 때, 슬래시 명령어 배포를 위해 필요
             // When the bot is invited to or leaves a server, needed to deploy slash commands
             GatewayIntentBits.Guilds,
-
-            // Prefix 명령어를 사용하기 위해 필요
-            // Needed to use prefix commands
-            GatewayIntentBits.GuildMessages,
-            GatewayIntentBits.MessageContent,
         ],
-        partials: [Partials.Channel],
     }),
     {
         contextMenuCommands: new Collection<string, ContextMenuCommand>(),
         slashCommands: new Collection<string, SlashCommand>(),
-        prefixCommands: new Collection<string, PrefixCommand>(),
     },
 );
 
@@ -80,12 +71,6 @@ contextMenuCommands.forEach((command) => {
 // Load slash commands
 slashCommands.forEach((command) => {
     global.client.slashCommands.set(command.data.name, command);
-});
-
-// prefix 명령어 불러오기
-// Load prefix commands
-prefixCommands.forEach((command) => {
-    global.client.prefixCommands.set(command.name, command);
 });
 
 // 이벤트 불러오기

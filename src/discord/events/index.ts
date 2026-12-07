@@ -3,7 +3,6 @@ import type Event from "../../templates/event";
 import clientReady from "./client/ready";
 import guildCreate from "./guild/create";
 import interactionCreate from "./interaction/create";
-import messageCreate from "./message/create";
 
 export const events: Event[] = [
     /*
@@ -25,8 +24,4 @@ export const events: Event[] = [
     // 슬래시 명령어가 실행되었을 때 발생하는 이벤트
     // Event that occurs when a slash command is executed
     interactionCreate,
-
-    // 채팅이 입력되었을 경우 발생하는 이벤트, prefix 명령어를 사용하기 위해 필요
-    // Event that occurs when a chat is entered, needed to use prefix commands
-    messageCreate,
 ];
